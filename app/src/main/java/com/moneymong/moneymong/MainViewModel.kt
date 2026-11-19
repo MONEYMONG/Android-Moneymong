@@ -4,6 +4,9 @@ import com.moneymong.moneymong.android.BaseViewModel
 import com.moneymong.moneymong.common.error.HttpError
 import com.moneymong.moneymong.domain.usecase.agency.AgencyJoinUseCase
 import com.moneymong.moneymong.domain.usecase.agency.SaveAgencyIdUseCase
+import com.moneymong.moneymong.domain.usecase.push.DiscardPushTokenUseCase
+import com.moneymong.moneymong.domain.usecase.push.ReportNotificationPermissionUseCase
+import com.moneymong.moneymong.domain.usecase.push.SyncPushTokenUseCase
 import com.moneymong.moneymong.domain.usecase.version.CheckVersionUpdateUseCase
 import com.moneymong.moneymong.invite.InviteDeepLink
 import com.moneymong.moneymong.model.agency.AgencyJoinRequest
@@ -18,7 +21,19 @@ class MainViewModel @Inject constructor(
     val checkVersionUpdateUseCase: CheckVersionUpdateUseCase,
     private val agencyJoinUseCase: AgencyJoinUseCase,
     private val saveAgencyIdUseCase: SaveAgencyIdUseCase,
+    private val syncPushTokenUseCase: SyncPushTokenUseCase,
+    private val reportNotificationPermissionUseCase: ReportNotificationPermissionUseCase,
+    private val discardPushTokenUseCase: DiscardPushTokenUseCase,
 ) : BaseViewModel<MainState, MainSideEffect>(MainState()) {
+
+    // 앱 실행마다 FCM 토큰 등록 (기존 사용자·이전 등록 실패·갱신 누락 복구). 결과는 무시하고 다음 실행에 재시도된다.
+    fun onAppLaunched() = intent { syncPushTokenUseCase() }
+
+    // 포그라운드 진입 시 OS 알림 허용 여부가 바뀌었으면 보고 (통계용)
+    fun onAppForeground() = intent { reportNotificationPermissionUseCase() }
+
+    // 세션 만료 시 FCM 토큰 폐기
+    fun onSessionExpired() = intent { discardPushTokenUseCase() }
 
     fun checkShouldUpdate(version: String) = intent {
         checkVersionUpdateUseCase(version = version)

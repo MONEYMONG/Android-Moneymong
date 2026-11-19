@@ -60,12 +60,14 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 tokenRepository.tokenUpdateFailed.collect { isExpired ->
                     expired = isExpired
+                    if (isExpired) viewModel.onSessionExpired()
                 }
             }
 
             val shouldUpdate = state.shouldUpdate
             LifecycleStartEffect(key1 = Unit, effects = {
                 viewModel.checkShouldUpdate(version = BuildConfig.VERSION_NAME)
+                viewModel.onAppForeground()
                 onStopOrDispose { }
             })
 
@@ -106,6 +108,7 @@ class MainActivity : ComponentActivity() {
         }
 
         if (savedInstanceState == null) {
+            viewModel.onAppLaunched()
             handleInviteIntent(intent)
         }
     }
