@@ -28,7 +28,9 @@ import com.moneymong.moneymong.design_system.theme.MMTheme
 import com.moneymong.moneymong.domain.repository.token.TokenRepository
 import com.moneymong.moneymong.invite.InviteDeepLinkParser
 import com.moneymong.moneymong.push.ForegroundPushBus
+import com.moneymong.moneymong.push.PushLinkParser
 import com.moneymong.moneymong.push.PushMessage
+import com.moneymong.moneymong.push.PushNotificationPublisher
 import com.moneymong.moneymong.ui.MoneyMongApp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -129,6 +131,8 @@ class MainActivity : ComponentActivity() {
                         inviteCode = state.pendingInvite?.code,
                         inviteJoinFinished = state.inviteJoinFinished,
                         joinAgency = viewModel::joinByInviteCode,
+                        pushRoute = state.pendingPushRoute,
+                        onPushRouteConsumed = viewModel::onPushRouteConsumed,
                         bannerMessage = bannerMessage,
                         onBannerDismiss = { bannerMessage = null },
                     )
@@ -139,6 +143,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             viewModel.onAppLaunched()
             handleInviteIntent(intent)
+            handlePushIntent(intent)
         }
     }
 
@@ -146,6 +151,15 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleInviteIntent(intent)
+        handlePushIntent(intent)
+    }
+
+    private fun handlePushIntent(intent: Intent) {
+        val link = intent.getStringExtra(PushNotificationPublisher.EXTRA_PUSH_LINK) ?: return
+        // 액티비티가 다시 만들어져도 같은 링크를 또 처리하지 않도록 바로 지운다
+        intent.removeExtra(PushNotificationPublisher.EXTRA_PUSH_LINK)
+        // 등록되지 않은 링크면 아무것도 하지 않는다 (= 앱만 열기)
+        PushLinkParser().parse(link)?.let(viewModel::onPushRouteReceived)
     }
 
     private fun handleInviteIntent(intent: Intent) {

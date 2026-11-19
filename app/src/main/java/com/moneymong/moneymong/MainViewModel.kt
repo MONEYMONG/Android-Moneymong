@@ -70,6 +70,15 @@ class MainViewModel @Inject constructor(
         reduce { state.copy(inviteJoinErrorMessage = "") }
     }
 
+    // 알림 탭으로 받은 이동 경로. 로그인 판정이 끝난 뒤 HomeScreen에서 소비한다.
+    fun onPushRouteReceived(route: String) = intent {
+        reduce { state.copy(pendingPushRoute = route) }
+    }
+
+    fun onPushRouteConsumed() = intent {
+        reduce { state.copy(pendingPushRoute = null) }
+    }
+
     fun onInviteCodeReceived(invite: InviteDeepLink) = intent {
         reduce { state.copy(pendingInvite = invite, inviteJoinFinished = false) }
     }

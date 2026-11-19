@@ -7,5 +7,6 @@ data class MainState(
     val shouldUpdate: Boolean = false,
     val pendingInvite: InviteDeepLink? = null,
     val inviteJoinFinished: Boolean = false,
-    val inviteJoinErrorMessage: String = ""
+    val inviteJoinErrorMessage: String = "",
+    val pendingPushRoute: String? = null
 ) : State

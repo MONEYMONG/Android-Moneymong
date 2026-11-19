@@ -14,6 +14,8 @@ fun MoneyMongApp(
     inviteCode: String?,
     inviteJoinFinished: Boolean,
     joinAgency: () -> Unit,
+    pushRoute: String?,
+    onPushRouteConsumed: () -> Unit,
     bannerMessage: PushMessage?,
     onBannerDismiss: () -> Unit,
 ) {
@@ -23,7 +25,9 @@ fun MoneyMongApp(
             onChangeExpired = onChangeExpired,
             inviteCode = inviteCode,
             inviteJoinFinished = inviteJoinFinished,
-            joinAgency = joinAgency
+            joinAgency = joinAgency,
+            pushRoute = pushRoute,
+            onPushRouteConsumed = onPushRouteConsumed,
         )
         PushBanner(
             modifier = Modifier.align(Alignment.TopCenter),

@@ -74,7 +74,9 @@ fun HomeScreen(
     onChangeExpired: (Boolean) -> Unit,
     inviteCode: String?,
     inviteJoinFinished: Boolean,
-    joinAgency: () -> Unit
+    joinAgency: () -> Unit,
+    pushRoute: String?,
+    onPushRouteConsumed: () -> Unit,
 ) {
     val homeNavigator = rememberHomeNavigator()
     val homeNavController = homeNavigator.navHostController
@@ -114,6 +116,19 @@ fun HomeScreen(
 
     val currentRoute = homeNavigator.currentRoute
     val signFlowRoutes = setOf(splashRoute, loginRoute)
+
+    // 알림 탭으로 받은 경로: 로그인된 메인 탭에 도착하면 이동, 로그인 화면이면 버린다
+    val isOnMainTab = homeNavigator.includeCurrentRouteInTabs()
+    LaunchedEffect(pushRoute, currentRoute) {
+        if (pushRoute == null) return@LaunchedEffect
+        when {
+            isOnMainTab -> {
+                homeNavController.navigate(pushRoute)
+                onPushRouteConsumed()
+            }
+            currentRoute == loginRoute -> onPushRouteConsumed()
+        }
+    }
 
     LaunchedEffect(key1 = inviteCode) {
         if (inviteCode != null && currentRoute != null && currentRoute !in signFlowRoutes)
