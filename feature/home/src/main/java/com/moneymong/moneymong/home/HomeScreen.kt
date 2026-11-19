@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,10 +33,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.navOptions
 import com.moneymong.moneymong.design_system.error.ErrorDialog
-import com.moneymong.moneymong.home.notification.NotificationPromptBottomSheet
 import com.moneymong.moneymong.home.notification.NotificationPromptSideEffect
 import com.moneymong.moneymong.home.notification.NotificationPromptViewModel
-import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 import com.moneymong.moneymong.feature.agency.join.navigation.agencyCompleteScreen
 import com.moneymong.moneymong.feature.agency.join.navigation.agencyJoinScreen
@@ -141,9 +138,8 @@ fun HomeScreen(
         }
     }
 
-    // 알림 권한 안내: 메인 탭(장부/마이몽)에 처음 도착했을 때 조건이 맞으면 한 번
+    // 알림 권한 요청: 메인 탭(장부/마이몽)에 처음 도착했을 때 조건이 맞으면 OS 팝업을 한 번 띄운다
     val promptViewModel: NotificationPromptViewModel = hiltViewModel()
-    val promptState by promptViewModel.collectAsState()
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { promptViewModel.onPermissionResult() }
@@ -160,13 +156,6 @@ fun HomeScreen(
 
     LaunchedEffect(isOnMainTab) {
         if (isOnMainTab) promptViewModel.checkPrompt()
-    }
-
-    if (promptState.visible) {
-        NotificationPromptBottomSheet(
-            onAllowClick = promptViewModel::onAllowClick,
-            onDismiss = promptViewModel::onDismiss,
-        )
     }
 
     LaunchedEffect(key1 = inviteCode) {
