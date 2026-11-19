@@ -9,7 +9,9 @@ import com.moneymong.moneymong.feature.sign.sideeffect.LoginSideEffect
 import com.moneymong.moneymong.feature.sign.state.LoginState
 import com.moneymong.moneymong.model.sign.LoginType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.orbitmvi.orbit.syntax.simple.intent
 import org.orbitmvi.orbit.syntax.simple.reduce
 import javax.inject.Inject
@@ -23,8 +25,9 @@ class LoginViewModel @Inject constructor(
 
     fun onKakaoLoginSuccess(accessToken: String) = intent {
         postAccessTokenUseCase(type = LoginType.KAKAO, accessToken = accessToken).onSuccess {
-            // 계정마다 다른 FCM 토큰을 쓰도록 재발급 (화면 이동을 막지 않게 별도 코루틴)
-            viewModelScope.launch { renewPushTokenUseCase() }
+            // 계정마다 다른 FCM 토큰을 쓰도록 재발급 (화면 이동을 막지 않게 별도 코루틴).
+            // 로그인 후 화면 이동으로 이 ViewModel이 정리돼도 끝까지 실행되도록 NonCancellable.
+            viewModelScope.launch { withContext(NonCancellable) { renewPushTokenUseCase() } }
             checkAgencyExists()
         }.onFailure {
             visibleErrorChanged(isVisibleError = true)
