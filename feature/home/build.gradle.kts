@@ -12,6 +12,10 @@ android {
 dependencies {
     implementation(projects.core.android)
     implementation(projects.core.designSystem)
+    implementation(projects.domain)
+    implementation(libs.orbit.core)
+    implementation(libs.orbit.compose)
+    implementation(libs.orbit.viewModel)
     implementation(projects.feature.sign)
     implementation(projects.feature.agency)
     implementation(projects.feature.mymong)
