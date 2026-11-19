@@ -17,15 +17,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.moneymong.moneymong.analytics.AnalyticsTracker
 import com.moneymong.moneymong.analytics.LocalAnalyticsTracker
 import com.moneymong.moneymong.design_system.error.ErrorDialog
 import com.moneymong.moneymong.design_system.theme.MMTheme
 import com.moneymong.moneymong.domain.repository.token.TokenRepository
 import com.moneymong.moneymong.invite.InviteDeepLinkParser
+import com.moneymong.moneymong.push.ForegroundPushBus
+import com.moneymong.moneymong.push.PushMessage
 import com.moneymong.moneymong.ui.MoneyMongApp
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.compose.collectAsState
 import javax.inject.Inject
 
@@ -38,6 +44,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var analyticsTracker: AnalyticsTracker
+
+    @Inject
+    lateinit var foregroundPushBus: ForegroundPushBus
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +65,24 @@ class MainActivity : ComponentActivity() {
             val context = LocalContext.current
             val state by viewModel.collectAsState()
             var expired by remember { mutableStateOf(false) }
+            var bannerMessage by remember { mutableStateOf<PushMessage?>(null) }
+
+            // MainActivity가 화면에 보일 때만 구독한다. 다른 화면(카카오 로그인 등)이 위에 있으면
+            // 구독자가 없어 서비스가 시스템 알림으로 대신 표시한다.
+            val lifecycleOwner = LocalLifecycleOwner.current
+            LaunchedEffect(lifecycleOwner) {
+                lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    foregroundPushBus.messages.collect { bannerMessage = it }
+                }
+            }
+
+            // 새 알림이 오면 키가 바뀌어 타이머가 다시 시작된다 (내용 교체)
+            LaunchedEffect(bannerMessage) {
+                if (bannerMessage != null) {
+                    delay(BANNER_DURATION_MILLIS)
+                    bannerMessage = null
+                }
+            }
 
             LaunchedEffect(Unit) {
                 tokenRepository.tokenUpdateFailed.collect { isExpired ->
@@ -101,7 +128,9 @@ class MainActivity : ComponentActivity() {
                         onChangeExpired = { expired = false },
                         inviteCode = state.pendingInvite?.code,
                         inviteJoinFinished = state.inviteJoinFinished,
-                        joinAgency = viewModel::joinByInviteCode
+                        joinAgency = viewModel::joinByInviteCode,
+                        bannerMessage = bannerMessage,
+                        onBannerDismiss = { bannerMessage = null },
                     )
                 }
             }
@@ -123,5 +152,9 @@ class MainActivity : ComponentActivity() {
         val code = InviteDeepLinkParser.parse(intent.data) ?: return
 
         viewModel.onInviteCodeReceived(code)
+    }
+
+    private companion object {
+        const val BANNER_DURATION_MILLIS = 3_500L
     }
 }

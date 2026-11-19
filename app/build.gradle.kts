@@ -75,6 +75,10 @@ dependencies {
 
     implementation(libs.kakao.v2.user)
 
+    // 푸시 알림
+    implementation(libs.firebase.messaging)
+    implementation(libs.lifecycle.process)
+
     testImplementation(libs.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
