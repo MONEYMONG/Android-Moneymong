@@ -15,6 +15,7 @@ import com.moneymong.moneymong.network.api.LedgerApi
 import com.moneymong.moneymong.network.api.LedgerDetailApi
 import com.moneymong.moneymong.network.api.MemberApi
 import com.moneymong.moneymong.network.api.MoneyMongApi
+import com.moneymong.moneymong.network.api.PushApi
 import com.moneymong.moneymong.network.api.UniversityApi
 import com.moneymong.moneymong.network.api.UserApi
 import com.moneymong.moneymong.network.api.VersionApi
@@ -139,6 +140,10 @@ object NetworkModule {
     @Provides
     fun provideUserApi(@MoneyMongRetrofit retrofit: Retrofit): UserApi =
         retrofit.create(UserApi::class.java)
+
+    @Provides
+    fun providePushApi(@MoneyMongRetrofit retrofit: Retrofit): PushApi =
+        retrofit.create(PushApi::class.java)
 
     @Provides
     fun provideMemberApi(@MoneyMongRetrofit retrofit: Retrofit): MemberApi =

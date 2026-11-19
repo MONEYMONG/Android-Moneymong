@@ -1,5 +1,7 @@
 package com.moneymong.moneymong.data.di
 
+import com.moneymong.moneymong.data.repository.push.PushRepositoryImpl
+import com.moneymong.moneymong.domain.repository.push.PushRepository
 import com.moneymong.moneymong.data.repository.agency.AgencyRepositoryImpl
 import com.moneymong.moneymong.data.repository.ledger.LedgerRepositoryImpl
 import com.moneymong.moneymong.data.repository.ledgerdetail.LedgerDetailRepositoryImpl
@@ -73,4 +75,10 @@ interface RepositoryModule {
     fun bindVersionRepository(
         versionRepositoryImpl: VersionRepositoryImpl
     ): VersionRepository
+
+    @Singleton
+    @Binds
+    fun bindPushRepository(
+        pushRepositoryImpl: PushRepositoryImpl
+    ): PushRepository
 }

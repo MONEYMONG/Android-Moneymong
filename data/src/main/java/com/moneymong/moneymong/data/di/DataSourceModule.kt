@@ -22,6 +22,14 @@ import com.moneymong.moneymong.data.datasource.signup.UnivRemoteDataSource
 import com.moneymong.moneymong.data.datasource.signup.UnivRemoteDataSourceImpl
 import com.moneymong.moneymong.data.datasource.user.UserLocalDataSource
 import com.moneymong.moneymong.data.datasource.user.UserLocalDataSourceImpl
+import com.moneymong.moneymong.data.datasource.push.FcmTokenDataSource
+import com.moneymong.moneymong.data.datasource.push.FcmTokenDataSourceImpl
+import com.moneymong.moneymong.data.datasource.push.NotificationPermissionDataSource
+import com.moneymong.moneymong.data.datasource.push.NotificationPermissionDataSourceImpl
+import com.moneymong.moneymong.data.datasource.push.PushLocalDataSource
+import com.moneymong.moneymong.data.datasource.push.PushLocalDataSourceImpl
+import com.moneymong.moneymong.data.datasource.push.PushRemoteDataSource
+import com.moneymong.moneymong.data.datasource.push.PushRemoteDataSourceImpl
 import com.moneymong.moneymong.data.datasource.user.UserRemoteDataSource
 import com.moneymong.moneymong.data.datasource.user.UserRemoteDataSourceImpl
 import com.moneymong.moneymong.data.datasource.version.VersionRemoteDataSource
@@ -99,4 +107,24 @@ interface DataSourceModule {
     fun bindVersionRemoteDataSource(
         versionRemoteDataSourceImpl: VersionRemoteDataSourceImpl
     ): VersionRemoteDataSource
+
+    @Binds
+    fun bindFcmTokenDataSource(
+        fcmTokenDataSourceImpl: FcmTokenDataSourceImpl
+    ): FcmTokenDataSource
+
+    @Binds
+    fun bindNotificationPermissionDataSource(
+        notificationPermissionDataSourceImpl: NotificationPermissionDataSourceImpl
+    ): NotificationPermissionDataSource
+
+    @Binds
+    fun bindPushRemoteDataSource(
+        pushRemoteDataSourceImpl: PushRemoteDataSourceImpl
+    ): PushRemoteDataSource
+
+    @Binds
+    fun bindPushLocalDataSource(
+        pushLocalDataSourceImpl: PushLocalDataSourceImpl
+    ): PushLocalDataSource
 }
