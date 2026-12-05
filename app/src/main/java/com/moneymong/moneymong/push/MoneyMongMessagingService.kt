@@ -7,11 +7,6 @@ import com.google.firebase.messaging.RemoteMessage
 import com.moneymong.moneymong.domain.usecase.push.IsLoggedInUseCase
 import com.moneymong.moneymong.domain.usecase.push.RegisterPushTokenUseCase
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
@@ -23,10 +18,9 @@ class MoneyMongMessagingService : FirebaseMessagingService() {
     @Inject lateinit var pushNotificationPublisher: PushNotificationPublisher
     @Inject lateinit var foregroundPushBus: ForegroundPushBus
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
     override fun onNewToken(token: String) {
-        serviceScope.launch { registerPushTokenUseCase(token) }
+        // FCM 워커 스레드에서 등록을 마쳐 서비스가 종료되어도 요청이 취소되지 않게 한다.
+        runBlocking { registerPushTokenUseCase(token) }
     }
 
     // FCM 백그라운드 스레드에서 호출된다
@@ -40,10 +34,5 @@ class MoneyMongMessagingService : FirebaseMessagingService() {
         // 포그라운드라도 배너를 띄울 화면이 없으면 시스템 알림으로 대체
         if (isForeground && foregroundPushBus.deliver(message)) return
         pushNotificationPublisher.show(message)
-    }
-
-    override fun onDestroy() {
-        serviceScope.cancel()
-        super.onDestroy()
     }
 }
