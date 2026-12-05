@@ -1,7 +1,8 @@
 package com.moneymong.moneymong.data.datasource.user
 
-import com.moneymong.moneymong.network.api.UserApi
+import com.moneymong.moneymong.model.sign.RefreshTokenRequest
 import com.moneymong.moneymong.model.user.UserResponse
+import com.moneymong.moneymong.network.api.UserApi
 import javax.inject.Inject
 
 class UserRemoteDataSourceImpl @Inject constructor(
@@ -17,6 +18,6 @@ class UserRemoteDataSourceImpl @Inject constructor(
     }
 
     override suspend fun logout(refreshToken: String): Result<Unit> {
-        return userApi.logout(refreshToken)
+        return userApi.logout(RefreshTokenRequest(refreshToken = refreshToken))
     }
 }

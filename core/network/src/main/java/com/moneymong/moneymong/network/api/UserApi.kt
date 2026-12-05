@@ -1,5 +1,6 @@
 package com.moneymong.moneymong.network.api
 
+import com.moneymong.moneymong.model.sign.RefreshTokenRequest
 import com.moneymong.moneymong.model.user.UserResponse
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -16,6 +17,6 @@ interface UserApi {
 
     @HTTP(method = "DELETE", path = "api/v1/tokens", hasBody = true)
     suspend fun logout(
-        @Body refreshToken: String
+        @Body body: RefreshTokenRequest
     ): Result<Unit>
 }
