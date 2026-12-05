@@ -67,8 +67,12 @@ class FakeTokenRepository(private val accessToken: String?) : TokenRepository {
 class FakeUserRepository(
     private val logoutResult: Result<Unit> = Result.success(Unit),
     private val withdrawalResult: Result<Unit> = Result.success(Unit),
+    private val onLogout: () -> Unit = {},
 ) : UserRepository {
-    override suspend fun logout(): Result<Unit> = logoutResult
+    override suspend fun logout(): Result<Unit> {
+        onLogout()
+        return logoutResult
+    }
     override suspend fun withdrawal(): Result<Unit> = withdrawalResult
 
     override suspend fun getMyInfo(): Result<UserResponse> = error("unused")
