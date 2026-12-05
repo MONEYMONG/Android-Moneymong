@@ -1,16 +1,13 @@
 package com.moneymong.moneymong.push
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.moneymong.moneymong.MainActivity
 import com.moneymong.moneymong.R
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,8 +33,6 @@ class PushNotificationPublisher @Inject constructor(
     }
 
     fun show(message: PushMessage) {
-        if (!canNotify()) return
-
         val notificationId = notificationIds.incrementAndGet()
         // 런처 아이콘과 같은 진입: singleTask라 실행 중이면 보던 화면으로, 종료 상태면 스플래시부터
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -66,15 +61,6 @@ class PushNotificationPublisher @Inject constructor(
         } catch (e: SecurityException) {
             // 권한 확인과 표시 사이에 권한이 회수된 경우: 표시하지 않는다
         }
-    }
-
-    private fun canNotify(): Boolean {
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
     }
 
     companion object {
