@@ -3,7 +3,7 @@ package com.moneymong.moneymong.feature.sign.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.moneymong.moneymong.android.BaseViewModel
 import com.moneymong.moneymong.domain.usecase.agency.FetchMyAgencyListUseCase
-import com.moneymong.moneymong.domain.usecase.push.RenewPushTokenUseCase
+import com.moneymong.moneymong.domain.usecase.push.SyncPushTokenUseCase
 import com.moneymong.moneymong.domain.usecase.token.PostAccessTokenUseCase
 import com.moneymong.moneymong.feature.sign.sideeffect.LoginSideEffect
 import com.moneymong.moneymong.feature.sign.state.LoginState
@@ -20,14 +20,14 @@ import javax.inject.Inject
 class LoginViewModel @Inject constructor(
     private val postAccessTokenUseCase: PostAccessTokenUseCase,
     private val fetchMyAgencyListUseCase: FetchMyAgencyListUseCase,
-    private val renewPushTokenUseCase: RenewPushTokenUseCase,
+    private val syncPushTokenUseCase: SyncPushTokenUseCase,
 ) : BaseViewModel<LoginState, LoginSideEffect>(LoginState()) {
 
     fun onKakaoLoginSuccess(accessToken: String) = intent {
         postAccessTokenUseCase(type = LoginType.KAKAO, accessToken = accessToken).onSuccess {
-            // 계정마다 다른 FCM 토큰을 쓰도록 재발급 (화면 이동을 막지 않게 별도 코루틴).
+            // 현재 FCM 토큰을 새 계정으로 등록 (화면 이동을 막지 않게 별도 코루틴).
             // 로그인 후 화면 이동으로 이 ViewModel이 정리돼도 끝까지 실행되도록 NonCancellable.
-            viewModelScope.launch { withContext(NonCancellable) { renewPushTokenUseCase() } }
+            viewModelScope.launch { withContext(NonCancellable) { syncPushTokenUseCase() } }
             checkAgencyExists()
         }.onFailure {
             visibleErrorChanged(isVisibleError = true)

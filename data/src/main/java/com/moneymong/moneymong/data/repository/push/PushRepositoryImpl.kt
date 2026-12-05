@@ -20,11 +20,6 @@ class PushRepositoryImpl @Inject constructor(
 
     override suspend fun getCurrentToken(): String? = fcmTokenDataSource.getToken()
 
-    override suspend fun renewToken(): String? {
-        fcmTokenDataSource.deleteToken()
-        return fcmTokenDataSource.getToken()
-    }
-
     override fun discardToken() = fcmTokenDataSource.requestDeleteToken()
 
     override suspend fun registerToken(token: String): Result<Unit> = withDeviceId { deviceId ->

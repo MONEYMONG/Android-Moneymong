@@ -15,7 +15,6 @@ class PushRepositoryImplTest {
     private class FakeFcm(val token: String? = "new") : FcmTokenDataSource {
         val calls = mutableListOf<String>()
         override suspend fun getToken(): String? = token.also { calls += "get" }
-        override suspend fun deleteToken() { calls += "delete" }
         override fun requestDeleteToken() { calls += "requestDelete" }
     }
 
@@ -72,13 +71,5 @@ class PushRepositoryImplTest {
         val result = repo(remote = remote, local = FakeLocal(deviceId = null)).unregisterDevice()
         assertTrue(result.isFailure)
         assertTrue(remote.deletions.isEmpty())
-    }
-
-    @Test
-    fun `renewToken은 폐기 후 새 토큰을 반환한다`() = runBlocking {
-        val fcm = FakeFcm(token = "new")
-        val token = repo(fcm = fcm).renewToken()
-        assertEquals(listOf("delete", "get"), fcm.calls)
-        assertEquals("new", token)
     }
 }

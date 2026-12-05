@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.SharedFlow
 
 class FakePushRepository(
     private val current: String? = "t1",
-    private val renewed: String? = "t2",
     private val requiresRuntime: Boolean = true,
     private val enabled: Boolean = false,
     private val promptShown: Boolean = false,
@@ -23,7 +22,6 @@ class FakePushRepository(
     val calls = mutableListOf<String>()
 
     override suspend fun getCurrentToken(): String? = current
-    override suspend fun renewToken(): String? = renewed
     override fun discardToken() {
         calls += "discard"
     }

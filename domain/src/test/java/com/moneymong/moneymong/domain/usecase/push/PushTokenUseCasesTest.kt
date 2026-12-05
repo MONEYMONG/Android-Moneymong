@@ -52,22 +52,6 @@ class RegisterPushTokenUseCaseTest {
     }
 }
 
-class RenewPushTokenUseCaseTest {
-    @Test
-    fun `로그인 직후 새로 발급한 토큰을 등록한다`() = runBlocking {
-        val push = FakePushRepository(renewed = "t2")
-        RenewPushTokenUseCase(push)()
-        assertEquals(listOf("register:t2"), push.calls)
-    }
-
-    @Test
-    fun `새 토큰 발급 실패면 등록하지 않는다`() = runBlocking {
-        val push = FakePushRepository(renewed = null)
-        RenewPushTokenUseCase(push)()
-        assertTrue(push.calls.isEmpty())
-    }
-}
-
 class ShouldShowNotificationPromptUseCaseTest {
     @Test
     fun `런타임 권한이 필요 없으면 false`() = runBlocking {

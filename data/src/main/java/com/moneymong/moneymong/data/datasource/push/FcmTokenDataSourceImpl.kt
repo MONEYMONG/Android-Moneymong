@@ -14,10 +14,6 @@ class FcmTokenDataSourceImpl @Inject constructor() : FcmTokenDataSource {
     override suspend fun getToken(): String? =
         messaging.token.awaitOrNull()?.takeIf { it.isNotBlank() }
 
-    override suspend fun deleteToken() {
-        messaging.deleteToken().awaitOrNull()
-    }
-
     override fun requestDeleteToken() {
         runCatching { messaging.deleteToken() }
     }

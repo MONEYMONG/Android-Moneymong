@@ -4,9 +4,6 @@ interface PushRepository {
     /** 현재 FCM 토큰. 실패 시 null */
     suspend fun getCurrentToken(): String?
 
-    /** FCM 토큰을 폐기하고 새로 발급한다. 실패 시 null */
-    suspend fun renewToken(): String?
-
     /** FCM 토큰 폐기를 요청만 한다 (대기·실패 처리 없음) */
     fun discardToken()
 
