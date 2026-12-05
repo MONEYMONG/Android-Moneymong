@@ -1,21 +1,20 @@
 package com.moneymong.moneymong.network.api
 
-import com.moneymong.moneymong.model.push.FcmTokenRequest
-import com.moneymong.moneymong.model.push.NotificationPermissionRequest
+import com.moneymong.moneymong.model.push.RegisterDeviceTokenRequest
 import retrofit2.http.Body
-import retrofit2.http.PATCH
-import retrofit2.http.POST
+import retrofit2.http.DELETE
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
-// TODO(서버 협의): 엔드포인트·필드명은 임시값. 확정되면 이 파일만 수정한다.
 interface PushApi {
 
-    @POST("api/v1/users/me/fcm-token")
-    suspend fun registerToken(
-        @Body body: FcmTokenRequest
+    @PUT("api/v1/notifications/devices")
+    suspend fun registerDevice(
+        @Body body: RegisterDeviceTokenRequest,
     ): Result<Unit>
 
-    @PATCH("api/v1/users/me/notification-permission")
-    suspend fun reportNotificationPermission(
-        @Body body: NotificationPermissionRequest
+    @DELETE("api/v1/notifications/devices/{deviceId}")
+    suspend fun unregisterDevice(
+        @Path("deviceId") deviceId: String,
     ): Result<Unit>
 }

@@ -5,6 +5,9 @@ import com.moneymong.moneymong.data.datasource.push.NotificationPermissionDataSo
 import com.moneymong.moneymong.data.datasource.push.PushLocalDataSource
 import com.moneymong.moneymong.data.datasource.push.PushRemoteDataSource
 import com.moneymong.moneymong.domain.repository.push.PushRepository
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 
 class PushRepositoryImpl @Inject constructor(
@@ -13,6 +16,7 @@ class PushRepositoryImpl @Inject constructor(
     private val pushRemoteDataSource: PushRemoteDataSource,
     private val pushLocalDataSource: PushLocalDataSource,
 ) : PushRepository {
+    private val deviceRegistrationMutex = Mutex()
 
     override suspend fun getCurrentToken(): String? = fcmTokenDataSource.getToken()
 
@@ -23,19 +27,22 @@ class PushRepositoryImpl @Inject constructor(
 
     override fun discardToken() = fcmTokenDataSource.requestDeleteToken()
 
-    override suspend fun registerToken(token: String): Result<Unit> =
-        pushRemoteDataSource.registerToken(token)
-
-    override suspend fun reportNotificationPermission(): Result<Unit> {
-        val enabled = notificationPermissionDataSource.isEnabled()
-        // 같은 값을 반복해서 보내지 않는다
-        if (pushLocalDataSource.getLastReportedPermission() == enabled) return Result.success(Unit)
-        return pushRemoteDataSource.reportNotificationPermission(enabled)
-            .onSuccess { pushLocalDataSource.setLastReportedPermission(enabled) }
+    override suspend fun registerToken(token: String): Result<Unit> = withDeviceId { deviceId ->
+        pushRemoteDataSource.registerDevice(deviceId, token)
     }
 
-    override suspend fun resetReportedNotificationPermission() =
-        pushLocalDataSource.setLastReportedPermission(null)
+    override suspend fun unregisterDevice(): Result<Unit> =
+        withDeviceId(pushRemoteDataSource::unregisterDevice)
+
+    private suspend fun withDeviceId(action: suspend (String) -> Result<Unit>): Result<Unit> =
+        deviceRegistrationMutex.withLock {
+            val deviceId = try {
+                pushLocalDataSource.getOrCreateDeviceId()
+            } catch (error: IOException) {
+                return@withLock Result.failure(error)
+            }
+            action(deviceId)
+        }
 
     override fun requiresRuntimePermission(): Boolean =
         notificationPermissionDataSource.requiresRuntimePermission

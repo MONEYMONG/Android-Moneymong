@@ -142,7 +142,7 @@ fun HomeScreen(
     val promptViewModel: NotificationPromptViewModel = hiltViewModel()
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { promptViewModel.onPermissionResult() }
+    ) { }
 
     promptViewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

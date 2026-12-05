@@ -52,35 +52,19 @@ class RegisterPushTokenUseCaseTest {
     }
 }
 
-class ReportNotificationPermissionUseCaseTest {
-    @Test
-    fun `로그인 안 됨이면 보고하지 않는다`() = runBlocking {
-        val push = FakePushRepository()
-        ReportNotificationPermissionUseCase(loggedIn(null), push)()
-        assertTrue(push.calls.isEmpty())
-    }
-
-    @Test
-    fun `로그인 상태면 보고를 요청한다`() = runBlocking {
-        val push = FakePushRepository()
-        ReportNotificationPermissionUseCase(loggedIn(), push)()
-        assertEquals(listOf("report"), push.calls)
-    }
-}
-
 class RenewPushTokenUseCaseTest {
     @Test
-    fun `기준값 초기화 후 새 토큰 등록, 그다음 보고`() = runBlocking {
+    fun `로그인 직후 새로 발급한 토큰을 등록한다`() = runBlocking {
         val push = FakePushRepository(renewed = "t2")
         RenewPushTokenUseCase(push)()
-        assertEquals(listOf("reset", "register:t2", "report"), push.calls)
+        assertEquals(listOf("register:t2"), push.calls)
     }
 
     @Test
-    fun `새 토큰 발급 실패여도 보고한다`() = runBlocking {
+    fun `새 토큰 발급 실패면 등록하지 않는다`() = runBlocking {
         val push = FakePushRepository(renewed = null)
         RenewPushTokenUseCase(push)()
-        assertEquals(listOf("reset", "report"), push.calls)
+        assertTrue(push.calls.isEmpty())
     }
 }
 

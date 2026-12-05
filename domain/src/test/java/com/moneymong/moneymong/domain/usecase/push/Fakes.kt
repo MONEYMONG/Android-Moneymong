@@ -18,7 +18,7 @@ class FakePushRepository(
     private val enabled: Boolean = false,
     private val promptShown: Boolean = false,
     var registerResult: Result<Unit> = Result.success(Unit),
-    var reportResult: Result<Unit> = Result.success(Unit),
+    var unregisterResult: Result<Unit> = Result.success(Unit),
 ) : PushRepository {
     val calls = mutableListOf<String>()
 
@@ -33,13 +33,9 @@ class FakePushRepository(
         return registerResult
     }
 
-    override suspend fun reportNotificationPermission(): Result<Unit> {
-        calls += "report"
-        return reportResult
-    }
-
-    override suspend fun resetReportedNotificationPermission() {
-        calls += "reset"
+    override suspend fun unregisterDevice(): Result<Unit> {
+        calls += "unregister"
+        return unregisterResult
     }
 
     override fun requiresRuntimePermission(): Boolean = requiresRuntime

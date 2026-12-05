@@ -2,7 +2,6 @@ package com.moneymong.moneymong.home.notification
 
 import com.moneymong.moneymong.android.BaseViewModel
 import com.moneymong.moneymong.domain.usecase.push.MarkNotificationPromptShownUseCase
-import com.moneymong.moneymong.domain.usecase.push.ReportNotificationPermissionUseCase
 import com.moneymong.moneymong.domain.usecase.push.ShouldShowNotificationPromptUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import org.orbitmvi.orbit.syntax.simple.intent
@@ -13,7 +12,6 @@ import javax.inject.Inject
 class NotificationPromptViewModel @Inject constructor(
     private val shouldShowNotificationPromptUseCase: ShouldShowNotificationPromptUseCase,
     private val markNotificationPromptShownUseCase: MarkNotificationPromptShownUseCase,
-    private val reportNotificationPermissionUseCase: ReportNotificationPermissionUseCase,
 ) : BaseViewModel<NotificationPromptState, NotificationPromptSideEffect>(NotificationPromptState) {
 
     fun checkPrompt() = intent {
@@ -23,7 +21,4 @@ class NotificationPromptViewModel @Inject constructor(
         postSideEffect(NotificationPromptSideEffect.RequestPermission)
     }
 
-    fun onPermissionResult() = intent {
-        reportNotificationPermissionUseCase()
-    }
 }

@@ -12,11 +12,7 @@ interface PushRepository {
 
     suspend fun registerToken(token: String): Result<Unit>
 
-    /** 현재 OS 알림 허용 여부를 마지막 보고값과 비교해 다를 때만 서버에 보고한다 */
-    suspend fun reportNotificationPermission(): Result<Unit>
-
-    /** 마지막 보고값을 초기화해 다음 보고가 반드시 전송되게 한다 */
-    suspend fun resetReportedNotificationPermission()
+    suspend fun unregisterDevice(): Result<Unit>
 
     /** 알림 런타임 권한 요청이 필요한 OS인지 (Android 13 이상) */
     fun requiresRuntimePermission(): Boolean

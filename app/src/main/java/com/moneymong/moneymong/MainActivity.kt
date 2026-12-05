@@ -96,7 +96,6 @@ class MainActivity : ComponentActivity() {
             val shouldUpdate = state.shouldUpdate
             LifecycleStartEffect(key1 = Unit, effects = {
                 viewModel.checkShouldUpdate(version = BuildConfig.VERSION_NAME)
-                viewModel.onAppForeground()
                 onStopOrDispose { }
             })
 
