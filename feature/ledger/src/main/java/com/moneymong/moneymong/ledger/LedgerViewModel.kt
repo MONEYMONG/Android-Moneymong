@@ -13,6 +13,7 @@ import com.moneymong.moneymong.domain.usecase.ledger.FetchVisibleLedgerOnboardin
 import com.moneymong.moneymong.domain.usecase.ledger.PostDisplayedLedgerOnboardingUseCase
 import com.moneymong.moneymong.domain.usecase.member.MemberListUseCase
 import com.moneymong.moneymong.domain.usecase.user.FetchUserIdUseCase
+import com.moneymong.moneymong.ledger.navigation.LEDGER_AGENCY_ID
 import com.moneymong.moneymong.ledger.navigation.LedgerArgs
 import com.moneymong.moneymong.ledger.view.LedgerTransactionType
 import com.moneymong.moneymong.model.agency.MyAgencyResponse
@@ -27,7 +28,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LedgerViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val fetchLedgerTransactionListUseCase: FetchLedgerTransactionListUseCase,
     private val fetchAgencyExistLedgerUseCase: FetchAgencyExistLedgerUseCase,
     private val fetchMyAgencyListUseCase: FetchMyAgencyListUseCase,
@@ -139,8 +140,10 @@ class LedgerViewModel @Inject constructor(
                         visibleError = false
                     )
                 }
-                if (it.isNotEmpty() && state.agencyId == 0) {
-                    val newAgencyId = it.first().id
+                val requestedAgencyId = savedStateHandle.remove<Int>(LEDGER_AGENCY_ID)
+                val newAgencyId = it.firstOrNull { agency -> agency.id == requestedAgencyId }?.id
+                    ?: it.firstOrNull()?.id?.takeIf { state.agencyId == 0 }
+                if (newAgencyId != null && newAgencyId != state.agencyId) {
                     reduce { state.copy(agencyId = newAgencyId) }
                     saveAgencyIdUseCase(newAgencyId)
                 }

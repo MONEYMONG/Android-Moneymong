@@ -13,14 +13,21 @@ import com.moneymong.moneymong.ledger.LedgerScreen
 
 const val ledgerRoute = "ledger_route"
 const val LEDGER_POST_SUCCESS = "LedgerPostSuccess"
-const val ledgerRouteWithArgs = "${ledgerRoute}/{${LEDGER_POST_SUCCESS}}"
+internal const val LEDGER_AGENCY_ID = "agencyId"
+const val ledgerRouteWithArgs = "$ledgerRoute/{$LEDGER_POST_SUCCESS}?$LEDGER_AGENCY_ID={$LEDGER_AGENCY_ID}"
 
 private val arguments = listOf(
     navArgument(LEDGER_POST_SUCCESS) {
         type = NavType.BoolType
         defaultValue = false
-    }
+    },
+    navArgument(LEDGER_AGENCY_ID) {
+        type = NavType.IntType
+        defaultValue = 0
+    },
 )
+
+fun ledgerRouteForAgency(agencyId: Int): String = "$ledgerRoute/false?$LEDGER_AGENCY_ID=$agencyId"
 
 fun NavController.navigateLedger(
     ledgerPostSuccess: Boolean = false,

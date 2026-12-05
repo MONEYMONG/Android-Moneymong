@@ -61,6 +61,7 @@ import com.moneymong.moneymong.feature.sign.navigation.splashRoute
 import com.moneymong.moneymong.feature.sign.navigation.splashScreen
 import com.moneymong.moneymong.home.navigation.rememberHomeNavigator
 import com.moneymong.moneymong.home.view.HomeBottomBarView
+import com.moneymong.moneymong.ledger.navigation.ledgerRouteWithArgs
 import com.moneymong.moneymong.ledger.navigation.ledgerScreen
 import com.moneymong.moneymong.ledger.navigation.navigateLedger
 import com.moneymong.moneymong.ledgerdetail.navigation.ledgerDetailScreen
@@ -125,16 +126,18 @@ fun HomeScreen(
     val currentRoute = homeNavigator.currentRoute
     val signFlowRoutes = setOf(splashRoute, loginRoute)
 
-    // 알림 탭으로 받은 경로: 로그인된 메인 탭에 도착하면 이동, 로그인 화면이면 버린다
+    // 스플래시에서 로그인 확인을 기다리고, 로그인 화면으로 가면 알림 이동을 취소한다.
     val isOnMainTab = homeNavigator.includeCurrentRouteInTabs()
-    LaunchedEffect(pushRoute, currentRoute) {
+    LaunchedEffect(pushRoute, currentRoute, expired) {
         if (pushRoute == null) return@LaunchedEffect
         when {
-            isOnMainTab -> {
-                homeNavController.navigate(pushRoute)
+            expired || currentRoute == loginRoute -> onPushRouteConsumed()
+            currentRoute != null && currentRoute != splashRoute -> {
+                homeNavController.navigate(pushRoute) {
+                    popUpTo(ledgerRouteWithArgs) { inclusive = true }
+                }
                 onPushRouteConsumed()
             }
-            currentRoute == loginRoute -> onPushRouteConsumed()
         }
     }
 

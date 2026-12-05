@@ -58,7 +58,7 @@ class PushLinkParserTest {
     }
 
     @Test
-    fun `기본 레지스트리는 비어 있어 모두 null`() {
+    fun `장부 상세는 알림 이동 경로에 등록되지 않았다`() {
         assertNull(PushLinkParser().parse("moneymong://ledger/detail?id=1"))
     }
 }
