@@ -11,12 +11,12 @@ plugins {
 
 android {
     namespace = "com.moneymong.moneymong"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.moneymong.moneymong"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 36
         versionName = "2.3.0"
 

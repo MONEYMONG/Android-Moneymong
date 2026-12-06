@@ -23,6 +23,11 @@
         android:theme="@style/Theme.Moneymongandroid"
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
+        <!-- Android 16(targetSdk 36)부터 큰 화면에서 무시되는 세로 고정을 유지한다 -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
+
         <meta-data
             android:name="com.kakao.sdk.AppKey"
             android:value="@string/native_app_key" />
