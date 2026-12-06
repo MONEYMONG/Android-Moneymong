@@ -26,10 +26,11 @@ class PushRepositoryImplTest {
     private class FakeRemote : PushRemoteDataSource {
         val registrations = mutableListOf<Pair<String, String>>()
         val deletions = mutableListOf<String>()
+        var registerResult: Result<Unit> = Result.success(Unit)
 
         override suspend fun registerDevice(deviceId: String, token: String): Result<Unit> {
             registrations += deviceId to token
-            return Result.success(Unit)
+            return registerResult
         }
 
         override suspend fun unregisterDevice(deviceId: String): Result<Unit> {
@@ -63,6 +64,37 @@ class PushRepositoryImplTest {
             remote.registrations,
         )
         assertEquals(listOf("installation-id"), remote.deletions)
+    }
+
+    @Test
+    fun `이미 등록에 성공한 토큰은 다시 보내지 않는다`() = runBlocking {
+        val remote = FakeRemote()
+        val repository = repo(remote = remote)
+        repository.registerToken("token")
+        repository.registerToken("token")
+        assertEquals(listOf("installation-id" to "token"), remote.registrations)
+    }
+
+    @Test
+    fun `등록에 실패한 토큰은 다음 요청에서 다시 보낸다`() = runBlocking {
+        val remote = FakeRemote().apply { registerResult = Result.failure(IOException()) }
+        val repository = repo(remote = remote)
+        repository.registerToken("token")
+        remote.registerResult = Result.success(Unit)
+        repository.registerToken("token")
+        assertEquals(2, remote.registrations.size)
+    }
+
+    @Test
+    fun `기기 삭제나 토큰 폐기 후에는 같은 토큰도 다시 등록한다`() = runBlocking {
+        val remote = FakeRemote()
+        val repository = repo(remote = remote)
+        repository.registerToken("token")
+        repository.unregisterDevice()
+        repository.registerToken("token")
+        repository.discardToken()
+        repository.registerToken("token")
+        assertEquals(3, remote.registrations.size)
     }
 
     @Test
